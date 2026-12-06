@@ -1,0 +1,86 @@
+<main class="pagina-auth">
+	<section class="registro-container">
+		<h4>
+			<img src="img/logo.png" alt="Logo de la Institución Universitaria de Barranquilla" />
+		</h4>
+
+		<form [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
+			<label for="nombre">Nombre:</label>
+			<input id="nombre" type="text" formControlName="nombre" autocomplete="given-name" />
+			@if (campoInvalido("nombre")) {
+				<p class="campo-error">El nombre es obligatorio (máximo 100 caracteres).</p>
+			}
+
+			<label for="apellido">Apellido:</label>
+			<input
+				id="apellido"
+				type="text"
+				formControlName="apellido"
+				autocomplete="family-name"
+			/>
+			@if (campoInvalido("apellido")) {
+				<p class="campo-error">El apellido es obligatorio (máximo 100 caracteres).</p>
+			}
+
+			<label for="identificacion">Número de documento:</label>
+			<input
+				id="identificacion"
+				type="text"
+				formControlName="identificacion"
+				autocomplete="off"
+				inputmode="numeric"
+			/>
+			@if (campoInvalido("identificacion")) {
+				<p class="campo-error">La identificación es obligatoria (máximo 20 caracteres).</p>
+			}
+
+			<label for="correo">Correo electrónico:</label>
+			<input id="correo" type="email" formControlName="correo" autocomplete="email" />
+			@if (campoInvalido("correo")) {
+				<p class="campo-error">Ingrese un correo válido.</p>
+			}
+
+			<label for="programaId">Programa académico:</label>
+			<select id="programaId" formControlName="programaId">
+				@if (cargandoProgramas()) {
+					<option [ngValue]="null">Cargando programas...</option>
+				} @else {
+					<option [ngValue]="null">Seleccione un programa</option>
+					@for (programa of programas(); track programa.id) {
+						<option [ngValue]="programa.id">{{ programa.nombre }}</option>
+					}
+				}
+			</select>
+			@if (errorProgramas()) {
+				<p class="mensaje-error">{{ errorProgramas() }}</p>
+			}
+			@if (campoInvalido("programaId")) {
+				<p class="campo-error">Seleccione un programa académico.</p>
+			}
+
+			<label for="password">Contraseña:</label>
+			<input
+				id="password"
+				type="password"
+				formControlName="password"
+				autocomplete="new-password"
+			/>
+			@if (campoInvalido("password")) {
+				<p class="campo-error">La contraseña debe tener entre 8 y 100 caracteres.</p>
+			}
+
+			<button type="submit" [disabled]="cargando() || cargandoProgramas()">
+				{{ cargando() ? "Registrando..." : "Registrar" }}
+			</button>
+
+			@if (error()) {
+				<p class="mensaje-error">{{ error() }}</p>
+			}
+			@if (exito()) {
+				<p class="mensaje-exito">{{ exito() }}</p>
+			}
+		</form>
+
+		<a routerLink="/auth/login">Regresar al inicio de sesión</a>
+	</section>
+</main>

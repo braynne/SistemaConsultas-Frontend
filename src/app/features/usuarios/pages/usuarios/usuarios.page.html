@@ -1,0 +1,254 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Usuarios</h1>
+			<button class="btn btn-primario" type="button" (click)="abrirCrear()">
+				Nuevo usuario
+			</button>
+		</div>
+
+		<div class="filtros">
+			<label for="filtroUsuarios">Buscar:</label>
+			<input
+				id="filtroUsuarios"
+				type="search"
+				[value]="filtro()"
+				(input)="filtrar($event)"
+				placeholder="Nombre, documento o correo"
+			/>
+
+			<label for="filtroRolUsuarios">Rol:</label>
+			<select id="filtroRolUsuarios" (change)="filtrarPorRol($event)">
+				<option value="">Todos</option>
+				@for (rol of roles; track rol) {
+					<option [value]="rol">{{ etiquetaRol(rol) }}</option>
+				}
+			</select>
+		</div>
+
+		@if (mensajeExito()) {
+			<p class="mensaje-exito">{{ mensajeExito() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando usuarios...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (usuariosFiltrados().length === 0) {
+			<p class="aviso">No hay usuarios que coincidan con la búsqueda.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>Identificación</th>
+						<th>Nombre</th>
+						<th>Correo</th>
+						<th>Rol</th>
+						<th>Programa</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (usuario of usuariosFiltrados(); track usuario.id) {
+						<tr>
+							<td>{{ usuario.identificacion }}</td>
+							<td>{{ usuario.nombre }} {{ usuario.apellido }}</td>
+							<td>{{ usuario.correo }}</td>
+							<td>{{ etiquetaRol(usuario.rol) }}</td>
+							<td>{{ usuario.programaNombre ?? "—" }}</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										(click)="abrirEditar(usuario)"
+									>
+										Editar
+									</button>
+									<button
+										class="btn-peligro"
+										type="button"
+										(click)="eliminar(usuario)"
+									>
+										Desactivar
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>
+
+@if (modalAbierto()) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalUsuario">
+		<div class="modal-content">
+			<h3 id="tituloModalUsuario">Editar usuario</h3>
+
+			<form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+				<label for="nombreUsuario">Nombre:</label>
+				<input
+					id="nombreUsuario"
+					type="text"
+					formControlName="nombre"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoInvalido("nombre")) {
+					<p class="campo-error">El nombre es obligatorio (máximo 100 caracteres).</p>
+				}
+
+				<label for="apellidoUsuario">Apellido:</label>
+				<input
+					id="apellidoUsuario"
+					type="text"
+					formControlName="apellido"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoInvalido("apellido")) {
+					<p class="campo-error">El apellido es obligatorio (máximo 100 caracteres).</p>
+				}
+
+				<label for="correoUsuario">Correo electrónico:</label>
+				<input id="correoUsuario" type="email" formControlName="correo" />
+				@if (campoInvalido("correo")) {
+					<p class="campo-error">Ingrese un correo válido.</p>
+				}
+
+				<p class="aviso">Rol: {{ rolEtiqueta() }}</p>
+
+				@if (rolEditando() === Rol.ESTUDIANTE) {
+					<label for="programaUsuario">Programa académico:</label>
+					<select id="programaUsuario" formControlName="programaId">
+						<option [ngValue]="null">Seleccione un programa</option>
+						@for (programa of programas(); track programa.id) {
+							<option [ngValue]="programa.id">{{ programa.nombre }}</option>
+						}
+					</select>
+				}
+
+				@if (errorFormulario()) {
+					<p class="mensaje-error">{{ errorFormulario() }}</p>
+				}
+
+				<div class="modal-actions">
+					<button
+						class="btn-cancelar"
+						type="button"
+						[disabled]="guardando()"
+						(click)="cerrarModal()"
+					>
+						Cancelar
+					</button>
+					<button class="btn-guardar" type="submit" [disabled]="guardando()">
+						{{ guardando() ? "Guardando..." : "Guardar" }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}
+
+@if (modalCrear()) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalCrearUsuario">
+		<div class="modal-content">
+			<h3 id="tituloModalCrearUsuario">Nuevo usuario</h3>
+
+			<form [formGroup]="formularioCrear" (ngSubmit)="crear()" novalidate>
+				<label for="identificacionUsuario">Identificación:</label>
+				<input
+					id="identificacionUsuario"
+					type="text"
+					formControlName="identificacion"
+					maxlength="20"
+					autocomplete="off"
+				/>
+				@if (campoCrearInvalido("identificacion")) {
+					<p class="campo-error">
+						La identificación es obligatoria (máximo 20 caracteres).
+					</p>
+				}
+
+				<label for="nombreCrearUsuario">Nombre:</label>
+				<input
+					id="nombreCrearUsuario"
+					type="text"
+					formControlName="nombre"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoCrearInvalido("nombre")) {
+					<p class="campo-error">El nombre es obligatorio (máximo 100 caracteres).</p>
+				}
+
+				<label for="apellidoCrearUsuario">Apellido:</label>
+				<input
+					id="apellidoCrearUsuario"
+					type="text"
+					formControlName="apellido"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoCrearInvalido("apellido")) {
+					<p class="campo-error">El apellido es obligatorio (máximo 100 caracteres).</p>
+				}
+
+				<label for="correoCrearUsuario">Correo electrónico:</label>
+				<input id="correoCrearUsuario" type="email" formControlName="correo" />
+				@if (campoCrearInvalido("correo")) {
+					<p class="campo-error">Ingrese un correo válido.</p>
+				}
+
+				<label for="passwordCrearUsuario">Contraseña:</label>
+				<input
+					id="passwordCrearUsuario"
+					type="password"
+					formControlName="password"
+					maxlength="100"
+					autocomplete="new-password"
+				/>
+				@if (campoCrearInvalido("password")) {
+					<p class="campo-error">La contraseña debe tener entre 8 y 100 caracteres.</p>
+				}
+
+				<label for="rolCrearUsuario">Rol:</label>
+				<select id="rolCrearUsuario" formControlName="rol">
+					@for (rol of roles; track rol) {
+						<option [ngValue]="rol">{{ etiquetaRol(rol) }}</option>
+					}
+				</select>
+
+				@if (rolNuevo() === Rol.ESTUDIANTE) {
+					<label for="programaCrearUsuario">Programa académico:</label>
+					<select id="programaCrearUsuario" formControlName="programaId">
+						<option [ngValue]="null">Seleccione un programa</option>
+						@for (programa of programas(); track programa.id) {
+							<option [ngValue]="programa.id">{{ programa.nombre }}</option>
+						}
+					</select>
+				}
+
+				@if (errorCrear()) {
+					<p class="mensaje-error">{{ errorCrear() }}</p>
+				}
+
+				<div class="modal-actions">
+					<button
+						class="btn-cancelar"
+						type="button"
+						[disabled]="creando()"
+						(click)="cerrarCrear()"
+					>
+						Cancelar
+					</button>
+					<button class="btn-guardar" type="submit" [disabled]="creando()">
+						{{ creando() ? "Registrando..." : "Registrar" }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}

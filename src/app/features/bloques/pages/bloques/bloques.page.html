@@ -1,0 +1,125 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Bloques</h1>
+			<button class="btn btn-primario" type="button" (click)="abrirCrear()">
+				Nuevo bloque
+			</button>
+		</div>
+
+		<div class="filtros">
+			<label for="filtroBloques">Buscar:</label>
+			<input
+				id="filtroBloques"
+				type="search"
+				[value]="filtro()"
+				(input)="filtrar($event)"
+				placeholder="Bloque o sede"
+			/>
+		</div>
+
+		@if (mensajeExito()) {
+			<p class="mensaje-exito">{{ mensajeExito() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando bloques...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (bloquesFiltrados().length === 0) {
+			<p class="aviso">No hay bloques que coincidan con la búsqueda.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nombre</th>
+						<th>Sede</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (bloque of bloquesFiltrados(); track bloque.id) {
+						<tr>
+							<td>{{ bloque.id }}</td>
+							<td>{{ bloque.nombre }}</td>
+							<td>{{ bloque.sedeNombre }}</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										(click)="abrirEditar(bloque)"
+									>
+										Editar
+									</button>
+									<button
+										class="btn-peligro"
+										type="button"
+										(click)="eliminar(bloque)"
+									>
+										Desactivar
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>
+
+@if (modalAbierto()) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalBloque">
+		<div class="modal-content">
+			<h3 id="tituloModalBloque">
+				{{ bloqueEditando() === null ? "Nuevo bloque" : "Editar bloque" }}
+			</h3>
+
+			<form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+				<label for="nombreBloque">Nombre del bloque:</label>
+				<input
+					id="nombreBloque"
+					type="text"
+					formControlName="nombre"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoInvalido()) {
+					<p class="campo-error">El nombre es obligatorio (máximo 100 caracteres).</p>
+				}
+
+				@if (bloqueEditando() === null) {
+					<label for="sedeBloque">Sede:</label>
+					<select id="sedeBloque" formControlName="sedeId">
+						<option [ngValue]="null">Seleccione una sede</option>
+						@for (sede of sedes(); track sede.id) {
+							<option [ngValue]="sede.id">{{ sede.nombre }}</option>
+						}
+					</select>
+				} @else {
+					<p class="aviso">Sede: {{ bloqueEditando()?.sedeNombre }}</p>
+				}
+
+				@if (errorFormulario()) {
+					<p class="mensaje-error">{{ errorFormulario() }}</p>
+				}
+
+				<div class="modal-actions">
+					<button
+						class="btn-cancelar"
+						type="button"
+						[disabled]="guardando()"
+						(click)="cerrarModal()"
+					>
+						Cancelar
+					</button>
+					<button class="btn-guardar" type="submit" [disabled]="guardando()">
+						{{ guardando() ? "Guardando..." : "Guardar" }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}

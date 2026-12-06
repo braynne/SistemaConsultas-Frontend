@@ -1,0 +1,68 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<h1>Disponibilidad docente</h1>
+
+		<div class="filtros">
+			<label for="selectDocenteDisponibilidad">Docente:</label>
+			<select
+				id="selectDocenteDisponibilidad"
+				[value]="docenteId() ?? ''"
+				(change)="seleccionarDocente($event)"
+			>
+				<option value="">Seleccione un docente</option>
+				@for (docente of docentes(); track docente.id) {
+					<option [value]="docente.id">
+						{{ docente.nombre }} {{ docente.apellido }}
+					</option>
+				}
+			</select>
+		</div>
+
+		@if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando disponibilidad...</p>
+		} @else if (docenteSeleccionado() === null) {
+			<p class="aviso">Seleccione un docente para consultar su agenda.</p>
+		} @else if (agenda().length === 0) {
+			<p class="aviso">El docente no tiene consultas agendadas.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>N° consulta</th>
+						<th>Fecha</th>
+						<th>Hora</th>
+						<th>Módulo</th>
+						<th>Asunto</th>
+						<th>Prioridad</th>
+						<th>Estado</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (solicitud of agenda(); track solicitud.id) {
+						<tr>
+							<td>{{ solicitud.numeroConsulta }}</td>
+							<td>{{ solicitud.fechaConsulta }}</td>
+							<td>{{ solicitud.horaConsulta.slice(0, 5) }}</td>
+							<td>{{ solicitud.nombreModulo }}</td>
+							<td class="celda-texto">{{ solicitud.asunto }}</td>
+							<td>
+								<span [class]="clasePrioridad(solicitud.prioridad)">
+									{{ etiquetaPrioridad(solicitud.prioridad) }}
+								</span>
+							</td>
+							<td>
+								<span [class]="claseEstado(solicitud.estado)">
+									{{ etiquetaEstado(solicitud.estado) }}
+								</span>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>

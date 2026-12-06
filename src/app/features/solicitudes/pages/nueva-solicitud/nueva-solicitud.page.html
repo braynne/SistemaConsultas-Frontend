@@ -1,0 +1,84 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<h1>Solicitar consulta</h1>
+
+		<form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+			<label for="prioridad">Prioridad:</label>
+			<select id="prioridad" formControlName="prioridad">
+				@for (prioridad of prioridades; track prioridad) {
+					<option [ngValue]="prioridad">{{ etiquetaPrioridad(prioridad) }}</option>
+				}
+			</select>
+
+			<label for="asunto">Asunto:</label>
+			<input
+				id="asunto"
+				type="text"
+				formControlName="asunto"
+				maxlength="100"
+				autocomplete="off"
+			/>
+			@if (campoInvalido("asunto")) {
+				<p class="campo-error">El asunto es obligatorio (máximo 100 caracteres).</p>
+			}
+
+			<label for="descripcion">Descripción:</label>
+			<textarea id="descripcion" formControlName="descripcion" rows="4"></textarea>
+			@if (campoInvalido("descripcion")) {
+				<p class="campo-error">La descripción es obligatoria.</p>
+			}
+
+			<label for="docenteId">Docente:</label>
+			<select id="docenteId" formControlName="docenteId">
+				<option [ngValue]="null">
+					{{ cargandoCatalogos() ? "Cargando docentes..." : "Seleccione un docente" }}
+				</option>
+				@for (docente of docentes(); track docente.id) {
+					<option [ngValue]="docente.id">
+						{{ docente.nombre }} {{ docente.apellido }}
+					</option>
+				}
+			</select>
+			@if (campoInvalido("docenteId")) {
+				<p class="campo-error">Seleccione un docente.</p>
+			}
+
+			<label for="moduloId">Módulo:</label>
+			<select id="moduloId" formControlName="moduloId">
+				<option [ngValue]="null">
+					{{ cargandoCatalogos() ? "Cargando módulos..." : "Seleccione un módulo" }}
+				</option>
+				@for (modulo of modulos(); track modulo.id) {
+					<option [ngValue]="modulo.id">{{ modulo.nombre }}</option>
+				}
+			</select>
+			@if (campoInvalido("moduloId")) {
+				<p class="campo-error">Seleccione un módulo.</p>
+			}
+
+			<label for="fechaConsulta">Fecha de la consulta:</label>
+			<input id="fechaConsulta" type="date" formControlName="fechaConsulta" [min]="hoy" />
+			@if (campoInvalido("fechaConsulta")) {
+				<p class="campo-error">Seleccione una fecha.</p>
+			}
+
+			<label for="horaConsulta">Hora de la consulta:</label>
+			<input id="horaConsulta" type="time" formControlName="horaConsulta" />
+			@if (campoInvalido("horaConsulta")) {
+				<p class="campo-error">Seleccione una hora.</p>
+			}
+
+			<button type="submit" [disabled]="enviando() || cargandoCatalogos()">
+				{{ enviando() ? "Registrando..." : "Registrar solicitud" }}
+			</button>
+
+			@if (error()) {
+				<p class="mensaje-error">{{ error() }}</p>
+			}
+			@if (exito()) {
+				<p class="mensaje-exito">{{ exito() }}</p>
+				<a routerLink="/solicitudes">Ver mis solicitudes</a>
+			}
+		</form>
+	</div>
+</section>

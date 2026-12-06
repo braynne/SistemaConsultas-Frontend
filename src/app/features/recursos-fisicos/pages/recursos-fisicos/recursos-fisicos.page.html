@@ -1,0 +1,147 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Recursos físicos</h1>
+			<button class="btn btn-primario" type="button" (click)="abrirCrear()">
+				Nuevo recurso
+			</button>
+		</div>
+
+		<div class="filtros">
+			<label for="filtroRecursos">Buscar:</label>
+			<input
+				id="filtroRecursos"
+				type="search"
+				[value]="filtro()"
+				(input)="filtrar($event)"
+				placeholder="Recurso o bloque"
+			/>
+
+			<label for="filtroTipoRecurso">Tipo:</label>
+			<select id="filtroTipoRecurso" (change)="filtrarPorTipo($event)">
+				<option value="">Todos</option>
+				@for (tipo of tipos; track tipo) {
+					<option [value]="tipo">{{ etiquetaTipo(tipo) }}</option>
+				}
+			</select>
+		</div>
+
+		@if (mensajeExito()) {
+			<p class="mensaje-exito">{{ mensajeExito() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando recursos...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (recursosFiltrados().length === 0) {
+			<p class="aviso">No hay recursos que coincidan con la búsqueda.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nombre</th>
+						<th>Tipo</th>
+						<th>Bloque</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (recurso of recursosFiltrados(); track recurso.id) {
+						<tr>
+							<td>{{ recurso.id }}</td>
+							<td>{{ recurso.nombre }}</td>
+							<td>{{ etiquetaTipo(recurso.tipo) }}</td>
+							<td>{{ recurso.bloqueNombre }}</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										(click)="abrirEditar(recurso)"
+									>
+										Editar
+									</button>
+									<button
+										class="btn-peligro"
+										type="button"
+										(click)="eliminar(recurso)"
+									>
+										Desactivar
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>
+
+@if (modalAbierto()) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalRecurso">
+		<div class="modal-content">
+			<h3 id="tituloModalRecurso">
+				{{ recursoEditando() === null ? "Nuevo recurso" : "Editar recurso" }}
+			</h3>
+
+			<form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+				<label for="nombreRecurso">Nombre del recurso:</label>
+				<input
+					id="nombreRecurso"
+					type="text"
+					formControlName="nombre"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoInvalido()) {
+					<p class="campo-error">El nombre es obligatorio (máximo 100 caracteres).</p>
+				}
+
+				@if (recursoEditando() === null) {
+					<label for="tipoRecurso">Tipo:</label>
+					<select id="tipoRecurso" formControlName="tipo">
+						@for (tipo of tipos; track tipo) {
+							<option [ngValue]="tipo">{{ etiquetaTipo(tipo) }}</option>
+						}
+					</select>
+
+					<label for="bloqueRecurso">Bloque:</label>
+					<select id="bloqueRecurso" formControlName="bloqueId">
+						<option [ngValue]="null">Seleccione un bloque</option>
+						@for (bloque of bloques(); track bloque.id) {
+							<option [ngValue]="bloque.id">
+								{{ bloque.nombre }} · {{ bloque.sedeNombre }}
+							</option>
+						}
+					</select>
+				} @else {
+					<p class="aviso">
+						Tipo: {{ etiquetaTipo(recursoEditando()!.tipo) }} · Bloque:
+						{{ recursoEditando()!.bloqueNombre }}
+					</p>
+				}
+
+				@if (errorFormulario()) {
+					<p class="mensaje-error">{{ errorFormulario() }}</p>
+				}
+
+				<div class="modal-actions">
+					<button
+						class="btn-cancelar"
+						type="button"
+						[disabled]="guardando()"
+						(click)="cerrarModal()"
+					>
+						Cancelar
+					</button>
+					<button class="btn-guardar" type="submit" [disabled]="guardando()">
+						{{ guardando() ? "Guardando..." : "Guardar" }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}

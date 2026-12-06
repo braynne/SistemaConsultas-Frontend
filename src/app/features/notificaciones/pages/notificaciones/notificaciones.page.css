@@ -1,0 +1,27 @@
+.contador {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--color-azul);
+	background: var(--color-amarillo);
+	padding: 6px 14px;
+	border-radius: var(--radio);
+}
+
+.filtro-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+	font-size: 14px;
+	color: var(--color-texto-suave);
+	cursor: pointer;
+}
+
+.filtro-check input {
+	min-width: auto;
+	width: auto;
+}
+
+tr.no-leida td {
+	font-weight: 600;
+}

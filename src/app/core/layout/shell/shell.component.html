@@ -1,0 +1,33 @@
+<header>
+	<a class="marca" routerLink="/inicio" aria-label="Ir al inicio">
+		<img
+			class="logo"
+			src="img/logo.png"
+			alt="Logo de la Institución Universitaria de Barranquilla"
+		/>
+	</a>
+
+	<div class="usuario">{{ usuario()?.nombre }}</div>
+
+	<button class="cerrar-sesion" type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+</header>
+
+<nav class="menu" aria-label="Menú principal">
+	@for (item of menu(); track item.ruta + item.etiqueta) {
+		<a
+			class="tablink"
+			[routerLink]="item.ruta"
+			routerLinkActive="active"
+			[routerLinkActiveOptions]="{ exact: item.exacto }"
+		>
+			{{ item.etiqueta }}
+			@if (item.ruta === "/notificaciones" && noLeidas() > 0) {
+				<span class="badge-notif">{{ noLeidas() }}</span>
+			}
+		</a>
+	}
+</nav>
+
+<main class="shell-contenido">
+	<router-outlet />
+</main>

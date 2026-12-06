@@ -1,0 +1,22 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<h1>Bienvenido(a), {{ usuario()?.nombre }}</h1>
+
+		<div class="tarjeta bienvenida">
+			<p>
+				Ha iniciado sesión como <strong>{{ rolEtiqueta() }}</strong>.
+			</p>
+			<p>Seleccione un módulo del menú para comenzar a trabajar.</p>
+		</div>
+
+		@if (menu().length > 0) {
+			<div class="accesos">
+				@for (item of menu(); track item.ruta + item.etiqueta) {
+					<a class="acceso" [routerLink]="item.ruta">
+						<span class="acceso-titulo">{{ item.etiqueta }}</span>
+					</a>
+				}
+			</div>
+		}
+	</div>
+</section>

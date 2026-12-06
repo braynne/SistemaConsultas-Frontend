@@ -1,0 +1,79 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Notificaciones</h1>
+			<span class="contador">{{ noLeidas() }} sin leer</span>
+		</div>
+
+		<div class="filtros">
+			<label class="filtro-check">
+				<input
+					type="checkbox"
+					[checked]="soloNoLeidas()"
+					(change)="alternarFiltro($event)"
+				/>
+				Solo no leídas
+			</label>
+		</div>
+
+		@if (mensajeExito()) {
+			<p class="mensaje-exito">{{ mensajeExito() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando notificaciones...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (notificacionesFiltradas().length === 0) {
+			<p class="aviso">No hay notificaciones para mostrar.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>Estado</th>
+						<th>Título</th>
+						<th>Mensaje</th>
+						<th>Tipo</th>
+						<th>Consulta</th>
+						<th>Fecha</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (notificacion of notificacionesFiltradas(); track notificacion.id) {
+						<tr [class.no-leida]="!notificacion.leida">
+							<td>
+								<span
+									class="badge"
+									[class.badge-nueva]="!notificacion.leida"
+									[class.badge-leida]="notificacion.leida"
+								>
+									{{ notificacion.leida ? "Leída" : "Nueva" }}
+								</span>
+							</td>
+							<td>{{ notificacion.titulo }}</td>
+							<td class="celda-texto">{{ notificacion.mensaje }}</td>
+							<td>{{ etiquetaTipo(notificacion.tipo) }}</td>
+							<td>{{ notificacion.numeroConsulta }}</td>
+							<td>
+								{{ notificacion.fechaCreacion | date: "dd/MM/yyyy HH:mm" }}
+							</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										[disabled]="notificacion.leida"
+										(click)="marcarLeida(notificacion)"
+									>
+										Marcar leída
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>

@@ -1,0 +1,326 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>{{ tituloPagina() }}</h1>
+		</div>
+
+		<div class="filtros">
+			<label for="filtroSolicitudes">Buscar:</label>
+			<input
+				id="filtroSolicitudes"
+				type="search"
+				[value]="filtro()"
+				(input)="filtrar($event)"
+				placeholder="N° consulta, asunto o persona"
+			/>
+
+			<label for="filtroEstadoSolicitudes">Estado:</label>
+			<select id="filtroEstadoSolicitudes" (change)="filtrarPorEstado($event)">
+				<option value="">Todos</option>
+				@for (estado of estados; track estado) {
+					<option [value]="estado">{{ etiquetaEstado(estado) }}</option>
+				}
+			</select>
+
+			<label for="filtroPrioridadSolicitudes">Prioridad:</label>
+			<select id="filtroPrioridadSolicitudes" (change)="filtrarPorPrioridad($event)">
+				<option value="">Todas</option>
+				@for (prioridad of prioridades; track prioridad) {
+					<option [value]="prioridad">{{ etiquetaPrioridad(prioridad) }}</option>
+				}
+			</select>
+		</div>
+
+		@if (cargando()) {
+			<p class="aviso">Cargando consultas...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (solicitudesVisibles().length === 0) {
+			<p class="aviso">No hay consultas que coincidan con la búsqueda.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>N° consulta</th>
+						<th>Asunto</th>
+						<th>Estudiante</th>
+						<th>Docente</th>
+						<th>Módulo</th>
+						<th>Fecha</th>
+						<th>Prioridad</th>
+						<th>Estado</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (solicitud of solicitudesVisibles(); track solicitud.id) {
+						<tr>
+							<td>{{ solicitud.numeroConsulta }}</td>
+							<td class="celda-texto">{{ solicitud.asunto }}</td>
+							<td>{{ solicitud.nombreCompletoEstudiante }}</td>
+							<td>{{ solicitud.nombreCompletoDocente }}</td>
+							<td>{{ solicitud.nombreModulo }}</td>
+							<td>
+								{{ solicitud.fechaConsulta }}
+								{{ solicitud.horaConsulta.slice(0, 5) }}
+							</td>
+							<td>
+								<span [class]="clasePrioridad(solicitud.prioridad)">
+									{{ etiquetaPrioridad(solicitud.prioridad) }}
+								</span>
+							</td>
+							<td>
+								<span [class]="claseEstado(solicitud.estado)">
+									{{ etiquetaEstado(solicitud.estado) }}
+								</span>
+							</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										(click)="verDetalle(solicitud)"
+									>
+										Ver detalle
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>
+
+@if (detalle(); as consulta) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleConsulta">
+		<div class="modal-content modal-detalle">
+			<h3 id="tituloDetalleConsulta">Consulta {{ consulta.numeroConsulta }}</h3>
+
+			<dl class="detalle-grid">
+				<div>
+					<dt>Estado</dt>
+					<dd>
+						<span [class]="claseEstado(consulta.estado)">
+							{{ etiquetaEstado(consulta.estado) }}
+						</span>
+					</dd>
+				</div>
+				<div>
+					<dt>Prioridad</dt>
+					<dd>
+						<span [class]="clasePrioridad(consulta.prioridad)">
+							{{ etiquetaPrioridad(consulta.prioridad) }}
+						</span>
+					</dd>
+				</div>
+				<div>
+					<dt>Asunto</dt>
+					<dd>{{ consulta.asunto }}</dd>
+				</div>
+				<div>
+					<dt>Fecha y hora</dt>
+					<dd>{{ consulta.fechaConsulta }} · {{ consulta.horaConsulta.slice(0, 5) }}</dd>
+				</div>
+				<div>
+					<dt>Estudiante</dt>
+					<dd>
+						{{ consulta.nombreCompletoEstudiante }} ({{
+							consulta.identificacionEstudiante
+						}})
+					</dd>
+				</div>
+				<div>
+					<dt>Docente</dt>
+					<dd>
+						{{ consulta.nombreCompletoDocente }} ({{ consulta.identificacionDocente }})
+					</dd>
+				</div>
+				<div>
+					<dt>Módulo</dt>
+					<dd>{{ consulta.nombreModulo }}</dd>
+				</div>
+				<div>
+					<dt>Programa</dt>
+					<dd>{{ consulta.nombrePrograma ?? "—" }}</dd>
+				</div>
+				<div>
+					<dt>Recurso físico</dt>
+					<dd>{{ consulta.nombreRecursoFisico ?? "Sin asignar" }}</dd>
+				</div>
+				<div class="detalle-descripcion">
+					<dt>Descripción</dt>
+					<dd>{{ consulta.descripcion }}</dd>
+				</div>
+			</dl>
+
+			@if (exitoAccion()) {
+				<p class="mensaje-exito">{{ exitoAccion() }}</p>
+			}
+			@if (errorAccion()) {
+				<p class="mensaje-error">{{ errorAccion() }}</p>
+			}
+
+			@if (puedeGestionar()) {
+				<section class="seccion-detalle">
+					<h4>Asignación</h4>
+
+					<div class="accion-fila">
+						<label for="selectRecurso">Recurso físico:</label>
+						<select
+							id="selectRecurso"
+							[value]="recursoSeleccionado() ?? ''"
+							(change)="seleccionarRecurso($event)"
+							[disabled]="procesandoAccion()"
+						>
+							<option value="">Seleccione un recurso</option>
+							@for (recurso of recursos(); track recurso.id) {
+								<option [value]="recurso.id">
+									{{ recurso.nombre }} · {{ recurso.bloqueNombre }}
+								</option>
+							}
+						</select>
+						<button
+							class="btn btn-primario"
+							type="button"
+							[disabled]="procesandoAccion()"
+							(click)="asignarRecurso()"
+						>
+							Asignar
+						</button>
+					</div>
+
+					<div class="accion-fila">
+						<label for="selectDocente">Docente:</label>
+						<select
+							id="selectDocente"
+							[value]="docenteSeleccionado() ?? ''"
+							(change)="seleccionarDocente($event)"
+							[disabled]="procesandoAccion()"
+						>
+							<option value="">Seleccione un docente</option>
+							@for (docente of docentes(); track docente.id) {
+								<option [value]="docente.id">
+									{{ docente.nombre }} {{ docente.apellido }}
+								</option>
+							}
+						</select>
+						<button
+							class="btn btn-primario"
+							type="button"
+							[disabled]="procesandoAccion()"
+							(click)="reasignarDocente()"
+						>
+							Reasignar
+						</button>
+					</div>
+				</section>
+			}
+
+			@if (opcionesEstado().length > 0) {
+				<section class="seccion-detalle">
+					<h4>Cambiar estado</h4>
+
+					<div class="accion-fila">
+						<label for="selectEstado">Nuevo estado:</label>
+						<select
+							id="selectEstado"
+							[value]="estadoSeleccionado()"
+							(change)="seleccionarEstado($event)"
+							[disabled]="procesandoAccion()"
+						>
+							<option value="">Seleccione</option>
+							@for (opcion of opcionesEstado(); track opcion.valor) {
+								<option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+							}
+						</select>
+					</div>
+
+					@if (estadoSeleccionado() !== "") {
+						<label for="motivoEstado">
+							Motivo {{ motivoRequerido() ? "(obligatorio)" : "(opcional)" }}:
+						</label>
+						<textarea
+							id="motivoEstado"
+							rows="2"
+							[value]="motivo()"
+							(input)="actualizarMotivo($event)"
+							[disabled]="procesandoAccion()"
+						></textarea>
+					}
+
+					<button
+						class="btn btn-primario"
+						type="button"
+						[disabled]="procesandoAccion() || estadoSeleccionado() === ''"
+						(click)="cambiarEstado()"
+					>
+						{{ procesandoAccion() ? "Procesando..." : "Aplicar cambio" }}
+					</button>
+				</section>
+			}
+
+			@if (puedeVerComentarios()) {
+				<section class="seccion-detalle">
+					<h4>Comentarios</h4>
+
+					@if (cargandoComentarios()) {
+						<p class="aviso">Cargando comentarios...</p>
+					} @else if (comentarios().length === 0) {
+						<p class="aviso">Aún no hay comentarios en esta consulta.</p>
+					} @else {
+						<ul class="lista-comentarios">
+							@for (comentario of comentarios(); track comentario.id) {
+								<li>
+									<div class="comentario-cabecera">
+										<strong>{{ comentario.nombreAutor }}</strong>
+										<span class="aviso">
+											{{
+												comentario.fechaCreacion | date: "dd/MM/yyyy HH:mm"
+											}}
+										</span>
+									</div>
+									<p>{{ comentario.contenido }}</p>
+									@if (comentario.editado) {
+										<span class="aviso">(editado)</span>
+									}
+								</li>
+							}
+						</ul>
+					}
+
+					@if (puedeComentar()) {
+						<label for="nuevoComentario">Nuevo comentario:</label>
+						<textarea
+							id="nuevoComentario"
+							rows="3"
+							[value]="nuevoComentario()"
+							(input)="actualizarComentario($event)"
+							[disabled]="enviandoComentario()"
+						></textarea>
+						<button
+							class="btn btn-primario"
+							type="button"
+							[disabled]="enviandoComentario()"
+							(click)="enviarComentario()"
+						>
+							{{ enviandoComentario() ? "Enviando..." : "Enviar comentario" }}
+						</button>
+					}
+				</section>
+			}
+
+			<div class="modal-actions">
+				<button
+					class="btn-cancelar"
+					type="button"
+					[disabled]="procesandoAccion() || enviandoComentario()"
+					(click)="cerrarDetalle()"
+				>
+					Cerrar
+				</button>
+			</div>
+		</div>
+	</div>
+}

@@ -1,0 +1,39 @@
+.bienvenida {
+	max-width: 640px;
+}
+
+.bienvenida p:last-child {
+	margin-bottom: 0;
+}
+
+.accesos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 16px;
+	margin-top: 24px;
+}
+
+.acceso {
+	display: flex;
+	align-items: center;
+	min-height: 84px;
+	padding: 18px 20px;
+	border-radius: 10px;
+	border: 1px solid var(--color-borde-panel);
+	border-left: 4px solid var(--color-amarillo);
+	background: var(--color-superficie);
+	box-shadow: var(--sombra-panel);
+	transition:
+		transform 0.2s,
+		box-shadow 0.2s;
+}
+
+.acceso:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(30, 60, 114, 0.15);
+}
+
+.acceso-titulo {
+	font-weight: 600;
+	color: var(--color-azul);
+}

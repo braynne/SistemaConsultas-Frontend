@@ -1,0 +1,113 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Programas académicos</h1>
+			<button class="btn btn-primario" type="button" (click)="abrirCrear()">
+				Nuevo programa
+			</button>
+		</div>
+
+		<div class="filtros">
+			<label for="filtroProgramas">Buscar:</label>
+			<input
+				id="filtroProgramas"
+				type="search"
+				[value]="filtro()"
+				(input)="filtrar($event)"
+				placeholder="Nombre del programa"
+			/>
+		</div>
+
+		@if (mensajeExito()) {
+			<p class="mensaje-exito">{{ mensajeExito() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando programas...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (programasFiltrados().length === 0) {
+			<p class="aviso">No hay programas que coincidan con la búsqueda.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nombre</th>
+						<th>Estado</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (programa of programasFiltrados(); track programa.id) {
+						<tr>
+							<td>{{ programa.id }}</td>
+							<td>{{ programa.nombre }}</td>
+							<td>{{ programa.activo ? "Activo" : "Inactivo" }}</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										(click)="abrirEditar(programa)"
+									>
+										Editar
+									</button>
+									<button
+										class="btn-peligro"
+										type="button"
+										(click)="eliminar(programa)"
+									>
+										Desactivar
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>
+
+@if (modalAbierto()) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalPrograma">
+		<div class="modal-content">
+			<h3 id="tituloModalPrograma">
+				{{ programaEditando() === null ? "Nuevo programa" : "Editar programa" }}
+			</h3>
+
+			<form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+				<label for="nombrePrograma">Nombre del programa:</label>
+				<input
+					id="nombrePrograma"
+					type="text"
+					formControlName="nombre"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoInvalido()) {
+					<p class="campo-error">El nombre debe tener entre 4 y 100 caracteres.</p>
+				}
+
+				@if (errorFormulario()) {
+					<p class="mensaje-error">{{ errorFormulario() }}</p>
+				}
+
+				<div class="modal-actions">
+					<button
+						class="btn-cancelar"
+						type="button"
+						[disabled]="guardando()"
+						(click)="cerrarModal()"
+					>
+						Cancelar
+					</button>
+					<button class="btn-guardar" type="submit" [disabled]="guardando()">
+						{{ guardando() ? "Guardando..." : "Guardar" }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}

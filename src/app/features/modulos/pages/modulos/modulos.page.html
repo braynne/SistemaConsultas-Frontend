@@ -1,0 +1,124 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Módulos</h1>
+			<button class="btn btn-primario" type="button" (click)="abrirCrear()">
+				Nuevo módulo
+			</button>
+		</div>
+
+		<div class="filtros">
+			<label for="filtroModulos">Buscar:</label>
+			<input
+				id="filtroModulos"
+				type="search"
+				[value]="filtro()"
+				(input)="filtrar($event)"
+				placeholder="Nombre o descripción"
+			/>
+		</div>
+
+		@if (mensajeExito()) {
+			<p class="mensaje-exito">{{ mensajeExito() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando módulos...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (modulosFiltrados().length === 0) {
+			<p class="aviso">No hay módulos que coincidan con la búsqueda.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nombre</th>
+						<th>Descripción</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (modulo of modulosFiltrados(); track modulo.id) {
+						<tr>
+							<td>{{ modulo.id }}</td>
+							<td>{{ modulo.nombre }}</td>
+							<td class="celda-texto">{{ modulo.descripcion }}</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										(click)="abrirEditar(modulo)"
+									>
+										Editar
+									</button>
+									<button
+										class="btn-peligro"
+										type="button"
+										(click)="eliminar(modulo)"
+									>
+										Desactivar
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>
+
+@if (modalAbierto()) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalModulo">
+		<div class="modal-content">
+			<h3 id="tituloModalModulo">
+				{{ moduloEditando() === null ? "Nuevo módulo" : "Editar módulo" }}
+			</h3>
+
+			<form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+				<label for="nombreModulo">Nombre:</label>
+				<input
+					id="nombreModulo"
+					type="text"
+					formControlName="nombre"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoInvalido("nombre")) {
+					<p class="campo-error">El nombre debe tener entre 3 y 100 caracteres.</p>
+				}
+
+				<label for="descripcionModulo">Descripción:</label>
+				<textarea
+					id="descripcionModulo"
+					formControlName="descripcion"
+					rows="4"
+					maxlength="500"
+				></textarea>
+				@if (campoInvalido("descripcion")) {
+					<p class="campo-error">La descripción debe tener entre 10 y 500 caracteres.</p>
+				}
+
+				@if (errorFormulario()) {
+					<p class="mensaje-error">{{ errorFormulario() }}</p>
+				}
+
+				<div class="modal-actions">
+					<button
+						class="btn-cancelar"
+						type="button"
+						[disabled]="guardando()"
+						(click)="cerrarModal()"
+					>
+						Cancelar
+					</button>
+					<button class="btn-guardar" type="submit" [disabled]="guardando()">
+						{{ guardando() ? "Guardando..." : "Guardar" }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}

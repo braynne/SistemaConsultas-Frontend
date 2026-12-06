@@ -1,0 +1,43 @@
+<main class="pagina-auth">
+	<section class="login-container">
+		<img src="img/logo.png" alt="Logo de la Institución Universitaria de Barranquilla" />
+
+		<div class="Textologin">
+			<h1>Identifíquese usando su cuenta en:</h1>
+		</div>
+
+		<form [formGroup]="formulario" (ngSubmit)="ingresar()" autocomplete="off" novalidate>
+			<input
+				type="email"
+				formControlName="correo"
+				placeholder="Correo"
+				autocomplete="username"
+				aria-label="Correo"
+			/>
+			@if (campoInvalido("correo")) {
+				<p class="campo-error">Ingrese un correo válido.</p>
+			}
+
+			<input
+				type="password"
+				formControlName="password"
+				placeholder="Contraseña"
+				autocomplete="current-password"
+				aria-label="Contraseña"
+			/>
+			@if (campoInvalido("password")) {
+				<p class="campo-error">La contraseña es obligatoria.</p>
+			}
+
+			<button type="submit" [disabled]="cargando()">
+				{{ cargando() ? "Ingresando..." : "Ingresar" }}
+			</button>
+
+			@if (error()) {
+				<p class="mensaje-error">{{ error() }}</p>
+			}
+		</form>
+
+		<a routerLink="/auth/registro">Registro</a>
+	</section>
+</main>

@@ -1,0 +1,21 @@
+.cabecera-pagina {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.cabecera-pagina h1 {
+	margin-bottom: 0;
+}
+
+.filtros {
+	margin-bottom: 20px;
+}
+
+.celda-texto {
+	max-width: 420px;
+	text-align: left;
+}

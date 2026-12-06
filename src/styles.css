@@ -1,0 +1,872 @@
+/* ==========================================================================
+   SistemaConsultas · estilos globales
+   Portados del cliente vanilla (Frontend/assets/css) para conservar la
+   misma identidad visual: azul #1e3c72, amarillo #f1c40f y fondo #f9fafc.
+   ========================================================================== */
+
+/* ===== Variables ===== */
+:root {
+	--color-azul: #1e3c72;
+	--color-azul-hover: #274a91;
+	--color-amarillo: #f1c40f;
+	--color-amarillo-hover: #d4ac0d;
+	--color-fondo: #f9fafc;
+	--color-superficie: #ffffff;
+	--color-texto: #333333;
+	--color-texto-suave: #2c3e50;
+	--color-borde: #cccccc;
+	--color-borde-suave: #eeeeee;
+	--color-borde-panel: #dcdfe6;
+	--color-fila: #f4f6f9;
+	--color-fila-hover: #eef4ff;
+	--color-rojo: #e74c3c;
+	--color-rojo-hover: #c0392b;
+	--color-verde: #27ae60;
+	--color-verde-hover: #1e874b;
+	--color-azul-info: #3498db;
+	--color-azul-info-hover: #2980b9;
+	--fuente: "Segoe UI", Arial, sans-serif;
+	--radio: 8px;
+	--sombra-panel: 0 4px 10px rgba(0, 0, 0, 0.05);
+	--sombra-tarjeta: 0 4px 12px rgba(0, 0, 0, 0.1);
+	--sombra-filtros: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* ===== Reset y base ===== */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: var(--fuente);
+	font-size: 16px;
+	line-height: 1.4;
+	background: var(--color-fondo);
+	color: var(--color-texto);
+}
+
+h1,
+h2,
+h3 {
+	color: var(--color-azul);
+	margin-top: 0;
+	margin-bottom: 20px;
+}
+
+h1 {
+	font-size: 1.5rem;
+}
+
+a {
+	color: var(--color-azul);
+	text-decoration: none;
+	transition: color 0.3s;
+}
+
+a:hover {
+	color: var(--color-azul-hover);
+}
+
+p {
+	margin: 0 0 12px;
+}
+
+/* ===== Cabecera ===== */
+header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 15px;
+	background: var(--color-superficie);
+	color: var(--color-azul);
+	padding: 12px 24px;
+	border-bottom: 2px solid var(--color-borde-suave);
+}
+
+.logo {
+	height: 55px;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+.usuario {
+	margin-left: auto;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--color-azul);
+	background: var(--color-amarillo);
+	padding: 8px 16px;
+	border-radius: var(--radio);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+	text-align: center;
+}
+
+.cerrar-sesion {
+	background: var(--color-rojo);
+	color: #ffffff;
+	border: none;
+	padding: 10px 18px;
+	border-radius: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.3s;
+}
+
+.cerrar-sesion:hover {
+	background: var(--color-rojo-hover);
+}
+
+/* ===== Menú de navegación ===== */
+.menu {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	background: var(--color-azul);
+	border-bottom: 3px solid var(--color-amarillo);
+}
+
+.tablink {
+	background: transparent;
+	color: #ffffff;
+	padding: 14px 22px;
+	border: none;
+	font-family: inherit;
+	font-size: 15px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.tablink:hover {
+	background: var(--color-azul-hover);
+}
+
+.tablink.active,
+.tablink.activo {
+	background: var(--color-amarillo);
+	color: var(--color-azul);
+	font-weight: bold;
+}
+
+/* ===== Contenido de página ===== */
+.tabcontent,
+.contenido-pagina {
+	padding: 30px;
+	animation: fadeEffect 0.4s ease-in-out;
+}
+
+.cabecera-pagina {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.cabecera-pagina h1 {
+	margin-bottom: 0;
+}
+
+.filtros {
+	margin-bottom: 20px;
+}
+
+.celda-texto {
+	max-width: 420px;
+	text-align: left;
+}
+
+.contenedor {
+	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+.tarjeta {
+	background: var(--color-superficie);
+	border-radius: 10px;
+	padding: 24px;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+@keyframes fadeEffect {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* ===== Tablas ===== */
+table {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--color-superficie);
+	border-radius: var(--radio);
+	overflow: hidden;
+	box-shadow: var(--sombra-panel);
+	margin-top: 20px;
+	font-size: 14px;
+}
+
+th,
+td {
+	padding: 14px 16px;
+	text-align: center;
+	word-wrap: break-word;
+}
+
+th {
+	background: var(--color-azul);
+	color: #ffffff;
+	font-weight: 600;
+}
+
+tr:nth-child(even) {
+	background: var(--color-fila);
+}
+
+tr:hover {
+	background: var(--color-fila-hover);
+}
+
+/* ===== Acciones dentro de tablas ===== */
+.celda-acciones {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.celda-acciones button {
+	background-color: var(--color-azul);
+	color: #ffffff;
+	border: none;
+	border-radius: 6px;
+	padding: 6px 12px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s ease-in-out;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+	min-width: 110px;
+	height: 36px;
+}
+
+.celda-acciones button:hover {
+	background-color: var(--color-azul-hover);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* ===== Filtros ===== */
+.filtros {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	background: var(--color-superficie);
+	padding: 16px 18px;
+	border: 1px solid var(--color-borde-panel);
+	border-radius: var(--radio);
+	box-shadow: var(--sombra-filtros);
+}
+
+.filtros label {
+	font-weight: 600;
+	font-size: 14px;
+	color: var(--color-texto-suave);
+}
+
+.filtros select,
+.filtros input,
+.filtros button {
+	padding: 8px 12px;
+	border-radius: 6px;
+	border: 1px solid var(--color-borde);
+	font-family: inherit;
+	font-size: 14px;
+	background: var(--color-superficie);
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+	min-width: 150px;
+}
+
+.filtros button {
+	background: var(--color-azul);
+	color: #ffffff;
+	border: none;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.filtros button:hover {
+	background: var(--color-azul-hover);
+}
+
+/* ===== Formularios ===== */
+.formulario,
+.form-registro {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	background: var(--color-superficie);
+	padding: 24px;
+	border-radius: 10px;
+	max-width: 500px;
+	margin: auto;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.formulario label,
+.form-registro label {
+	font-weight: 600;
+	font-size: 14px;
+	color: var(--color-azul);
+}
+
+.formulario input,
+.formulario select,
+.formulario textarea,
+.form-registro input,
+.form-registro select {
+	width: 100%;
+	padding: 12px;
+	border-radius: 6px;
+	border: 1px solid var(--color-borde);
+	font-family: inherit;
+	font-size: 14px;
+	background: var(--color-superficie);
+	transition:
+		border-color 0.3s,
+		box-shadow 0.3s;
+}
+
+.formulario textarea {
+	resize: vertical;
+}
+
+.formulario input:focus,
+.formulario select:focus,
+.formulario textarea:focus,
+.form-registro input:focus,
+.form-registro select:focus {
+	border-color: var(--color-azul);
+	box-shadow: 0 0 6px rgba(30, 60, 114, 0.2);
+	outline: none;
+}
+
+.formulario input.ng-invalid.ng-touched,
+.formulario select.ng-invalid.ng-touched,
+.formulario textarea.ng-invalid.ng-touched {
+	border-color: var(--color-rojo);
+}
+
+.formulario button,
+.form-registro button {
+	padding: 12px;
+	background: var(--color-amarillo);
+	color: var(--color-azul);
+	border: none;
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: bold;
+	cursor: pointer;
+	transition: background 0.3s;
+	margin-top: 10px;
+}
+
+.formulario button:hover,
+.form-registro button:hover {
+	background: var(--color-amarillo-hover);
+}
+
+.formulario button:disabled,
+.form-registro button:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+.campo-error {
+	color: var(--color-rojo);
+	font-size: 13px;
+	margin: -8px 0 0;
+}
+
+/* ===== Botones reutilizables ===== */
+.btn {
+	display: inline-block;
+	padding: 10px 16px;
+	border: none;
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	text-align: center;
+	transition:
+		background 0.3s,
+		transform 0.15s;
+}
+
+.btn:hover {
+	transform: translateY(-1px);
+}
+
+.btn:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+	transform: none;
+}
+
+.btn-primario {
+	background: var(--color-azul);
+	color: #ffffff;
+}
+
+.btn-primario:hover {
+	background: var(--color-azul-hover);
+}
+
+.btn-editar {
+	background: var(--color-azul-info);
+	color: #ffffff;
+}
+
+.btn-editar:hover {
+	background: var(--color-azul-info-hover);
+}
+
+.btn-escanear,
+.btn-exito {
+	background: var(--color-verde);
+	color: #ffffff;
+}
+
+.btn-escanear:hover,
+.btn-exito:hover {
+	background: var(--color-verde-hover);
+}
+
+.btn-peligro {
+	background: var(--color-rojo);
+	color: #ffffff;
+}
+
+.btn-peligro:hover {
+	background: var(--color-rojo-hover);
+}
+
+/* ===== Mensajes ===== */
+.mensaje-error,
+#error-message {
+	color: var(--color-rojo);
+	font-size: 13px;
+	margin-top: 8px;
+}
+
+/* ===== Etiquetas de estado ===== */
+.badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.4;
+	color: #ffffff;
+	white-space: nowrap;
+}
+
+.badge-pendiente,
+.badge-media {
+	background: var(--color-amarillo);
+	color: var(--color-azul);
+}
+
+.badge-proceso,
+.badge-nueva {
+	background: var(--color-azul-info);
+}
+
+.badge-resuelta,
+.badge-leida {
+	background: var(--color-verde);
+}
+
+.badge-cancelada {
+	background: var(--color-rojo);
+}
+
+.badge-alta {
+	background: var(--color-rojo);
+}
+
+.badge-baja {
+	background: #95a5a6;
+}
+
+.mensaje-exito {
+	color: var(--color-verde);
+	font-size: 14px;
+	margin-top: 8px;
+}
+
+.aviso {
+	color: var(--color-texto-suave);
+	font-size: 13px;
+}
+
+/* ===== Modales ===== */
+.modal {
+	position: fixed;
+	inset: 0;
+	z-index: 999;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.modal[hidden] {
+	display: none;
+}
+
+.modal-content {
+	width: 90%;
+	max-width: 440px;
+	padding: 24px;
+	border-radius: 10px;
+	background: var(--color-superficie);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	text-align: center;
+}
+
+.modal-content h3 {
+	color: var(--color-azul);
+	margin-bottom: 20px;
+}
+
+.modal-content label {
+	display: block;
+	margin: 10px 0 6px;
+	font-weight: bold;
+	color: var(--color-azul);
+	text-align: left;
+}
+
+.modal-content input,
+.modal-content select,
+.modal-content textarea {
+	width: 100%;
+	padding: 10px;
+	border-radius: 6px;
+	border: 1px solid var(--color-borde);
+	font-family: inherit;
+	font-size: 14px;
+}
+
+.modal-actions {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+.btn-guardar {
+	background: var(--color-verde);
+	color: #ffffff;
+}
+
+.btn-guardar:hover {
+	background: var(--color-verde-hover);
+}
+
+.btn-cancelar {
+	background: var(--color-rojo);
+	color: #ffffff;
+}
+
+.btn-cancelar:hover {
+	background: var(--color-rojo-hover);
+}
+
+/* ===== Autenticación (login y registro) ===== */
+.pagina-auth {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 100vh;
+	padding: 20px;
+}
+
+.login-container {
+	width: 350px;
+	max-width: 100%;
+	background: var(--color-superficie);
+	padding: 40px 30px;
+	border-radius: 12px;
+	box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+	text-align: center;
+	animation: fadeEffect 0.4s ease;
+}
+
+.login-container img {
+	display: block;
+	width: 80%;
+	max-width: 200px;
+	height: auto;
+	margin: 0 auto 15px;
+}
+
+.Textologin h1 {
+	font-size: 1.5rem;
+	color: var(--color-azul);
+	margin-bottom: 20px;
+}
+
+.login-container form {
+	display: flex;
+	flex-direction: column;
+}
+
+.login-container input {
+	width: 100%;
+	padding: 12px;
+	margin: 10px 0;
+	border-radius: var(--radio);
+	border: 1px solid var(--color-borde);
+	font-family: inherit;
+	font-size: 14px;
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+}
+
+.login-container input:focus {
+	border-color: var(--color-azul);
+	box-shadow: 0 0 6px rgba(30, 60, 114, 0.2);
+	outline: none;
+}
+
+.login-container input.ng-invalid.ng-touched {
+	border-color: var(--color-rojo);
+}
+
+.login-container button {
+	width: 100%;
+	padding: 12px;
+	margin-top: 12px;
+	background: var(--color-amarillo);
+	color: var(--color-azul);
+	border: none;
+	border-radius: var(--radio);
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: bold;
+	cursor: pointer;
+	transition:
+		background 0.3s,
+		transform 0.15s;
+}
+
+.login-container button:hover {
+	background: var(--color-amarillo-hover);
+	transform: translateY(-2px);
+}
+
+.login-container button:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+	transform: none;
+}
+
+.login-container a {
+	display: block;
+	margin-top: 14px;
+	font-size: 14px;
+}
+
+.registro-container {
+	width: 100%;
+	max-width: 450px;
+	padding: 30px 40px;
+	border-radius: 12px;
+	background: var(--color-superficie);
+	box-shadow: var(--sombra-tarjeta);
+	text-align: center;
+}
+
+.registro-container img {
+	display: block;
+	width: 100%;
+	max-width: 350px;
+	height: auto;
+	margin: 0 auto 20px;
+}
+
+.registro-container form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	text-align: left;
+}
+
+.registro-container label {
+	display: block;
+	margin-bottom: 2px;
+	font-weight: 600;
+	font-size: 14px;
+	color: var(--color-azul);
+}
+
+.registro-container input,
+.registro-container select {
+	width: 100%;
+	padding: 12px;
+	margin-bottom: 10px;
+	border: 1px solid var(--color-borde);
+	border-radius: var(--radio);
+	font-family: inherit;
+	font-size: 14px;
+	outline: none;
+	transition:
+		border-color 0.3s,
+		box-shadow 0.3s;
+}
+
+.registro-container input:focus,
+.registro-container select:focus {
+	border-color: var(--color-azul);
+	box-shadow: 0 0 6px rgba(30, 60, 114, 0.2);
+}
+
+.registro-container input.ng-invalid.ng-touched,
+.registro-container select.ng-invalid.ng-touched {
+	border-color: var(--color-rojo);
+}
+
+.registro-container button {
+	width: 100%;
+	padding: 12px;
+	background: var(--color-amarillo);
+	color: var(--color-azul);
+	border: none;
+	border-radius: var(--radio);
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: bold;
+	cursor: pointer;
+	transition: background 0.3s;
+}
+
+.registro-container button:hover {
+	background: var(--color-amarillo-hover);
+}
+
+.registro-container button:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+.registro-container > a {
+	display: inline-block;
+	margin-top: 15px;
+	font-size: 14px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+	header {
+		flex-direction: column;
+		text-align: center;
+	}
+
+	.usuario {
+		margin: 10px auto;
+	}
+
+	.menu {
+		flex-direction: column;
+	}
+
+	.tablink {
+		width: 100%;
+		text-align: center;
+	}
+
+	.filtros {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
+
+@media (max-width: 600px) {
+	header {
+		padding: 12px 16px;
+	}
+
+	.logo {
+		height: 45px;
+	}
+
+	.usuario {
+		font-size: 14px;
+	}
+
+	.cerrar-sesion {
+		width: 100%;
+		font-size: 13px;
+		padding: 8px;
+	}
+
+	.tabcontent,
+	.contenido-pagina {
+		padding: 16px;
+	}
+
+	.filtros select,
+	.filtros input,
+	.filtros button {
+		width: 100%;
+	}
+
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+
+	.formulario,
+	.form-registro,
+	.registro-container {
+		width: 100%;
+		padding: 16px;
+	}
+
+	.celda-acciones button {
+		width: 100%;
+	}
+
+	.modal-content {
+		width: 95%;
+		padding: 16px;
+	}
+}

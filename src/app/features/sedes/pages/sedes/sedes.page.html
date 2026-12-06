@@ -1,0 +1,111 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Sedes</h1>
+			<button class="btn btn-primario" type="button" (click)="abrirCrear()">
+				Nueva sede
+			</button>
+		</div>
+
+		<div class="filtros">
+			<label for="filtroSedes">Buscar:</label>
+			<input
+				id="filtroSedes"
+				type="search"
+				[value]="filtro()"
+				(input)="filtrar($event)"
+				placeholder="Nombre de la sede"
+			/>
+		</div>
+
+		@if (mensajeExito()) {
+			<p class="mensaje-exito">{{ mensajeExito() }}</p>
+		}
+
+		@if (cargando()) {
+			<p class="aviso">Cargando sedes...</p>
+		} @else if (error()) {
+			<p class="mensaje-error">{{ error() }}</p>
+		} @else if (sedesFiltradas().length === 0) {
+			<p class="aviso">No hay sedes que coincidan con la búsqueda.</p>
+		} @else {
+			<table>
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nombre</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (sede of sedesFiltradas(); track sede.id) {
+						<tr>
+							<td>{{ sede.id }}</td>
+							<td>{{ sede.nombre }}</td>
+							<td>
+								<div class="celda-acciones">
+									<button
+										class="btn-editar"
+										type="button"
+										(click)="abrirEditar(sede)"
+									>
+										Editar
+									</button>
+									<button
+										class="btn-peligro"
+										type="button"
+										(click)="eliminar(sede)"
+									>
+										Desactivar
+									</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+</section>
+
+@if (modalAbierto()) {
+	<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalSede">
+		<div class="modal-content">
+			<h3 id="tituloModalSede">
+				{{ sedeEditando() === null ? "Nueva sede" : "Editar sede" }}
+			</h3>
+
+			<form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+				<label for="nombreSede">Nombre de la sede:</label>
+				<input
+					id="nombreSede"
+					type="text"
+					formControlName="nombre"
+					maxlength="100"
+					autocomplete="off"
+				/>
+				@if (campoInvalido()) {
+					<p class="campo-error">El nombre debe tener entre 3 y 100 caracteres.</p>
+				}
+
+				@if (errorFormulario()) {
+					<p class="mensaje-error">{{ errorFormulario() }}</p>
+				}
+
+				<div class="modal-actions">
+					<button
+						class="btn-cancelar"
+						type="button"
+						[disabled]="guardando()"
+						(click)="cerrarModal()"
+					>
+						Cancelar
+					</button>
+					<button class="btn-guardar" type="submit" [disabled]="guardando()">
+						{{ guardando() ? "Guardando..." : "Guardar" }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}
