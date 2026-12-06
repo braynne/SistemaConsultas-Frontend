@@ -19,6 +19,10 @@ export class SolicitudesService {
 		return this.http.get<SolicitudConsultaResponse[]>(this.apiUrl);
 	}
 
+	listarMisSolicitudes(): Observable<SolicitudConsultaResponse[]> {
+		return this.http.get<SolicitudConsultaResponse[]>(`${this.apiUrl}/mis-solicitudes`);
+	}
+
 	obtener(id: number): Observable<SolicitudConsultaResponse> {
 		return this.http.get<SolicitudConsultaResponse>(`${this.apiUrl}/${id}`);
 	}

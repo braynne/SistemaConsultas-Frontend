@@ -4,6 +4,7 @@ import { Observable } from "rxjs";
 
 import { environment } from "@env/environment";
 import { ActualizarUsuarioRequest } from "@models/usuario/actualizar-usuario-request";
+import { RegistroUsuarioRequest } from "@models/auth/registro-usuario-request";
 import { UsuarioResponse } from "@models/usuario/usuario-response";
 
 @Injectable({ providedIn: "root" })
@@ -17,6 +18,10 @@ export class UsuariosService {
 
 	obtener(id: number): Observable<UsuarioResponse> {
 		return this.http.get<UsuarioResponse>(`${this.apiUrl}/${id}`);
+	}
+
+	crear(request: RegistroUsuarioRequest): Observable<UsuarioResponse> {
+		return this.http.post<UsuarioResponse>(this.apiUrl, request);
 	}
 
 	actualizar(id: number, request: ActualizarUsuarioRequest): Observable<UsuarioResponse> {

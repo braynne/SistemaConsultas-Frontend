@@ -19,7 +19,7 @@ npm test         # pruebas unitarias (Vitest)
 ## Configuración de la API
 
 - `src/environments/environment.ts` → desarrollo (`apiUrl: "http://localhost:8080"`).
-- `src/environments/environment.prod.ts` → producción. El build de producción lo sustituye automáticamente (`fileReplacements` en `angular.json`).
+- `src/environments/environment.prod.ts` → producción (`apiUrl: "https://sistemaconsultas-backend.vercel.app"`). El build de producción lo sustituye automáticamente (`fileReplacements` en `angular.json`).
 
 Los servicios nunca escriben URLs absolutas: siempre parten de `environment.apiUrl`.
 
@@ -27,20 +27,20 @@ Los servicios nunca escriben URLs absolutas: siempre parten de `environment.apiU
 
 El API de SistemaConsultas está implementado en **Node.js + Hono** con **PostgreSQL**. Expone el mismo contrato REST que consume este cliente: autenticación con JWT (`Authorization: Bearer <token>`) y respuestas JSON con los DTO que viven en `src/app/models`.
 
-| Recurso | Rutas principales |
-| --- | --- |
-| Autenticación | `POST /auth/register`, `POST /auth/login`, `POST /auth/forgot-password`, `POST /auth/reset-password` |
-| Usuarios | `GET /usuarios`, `GET /usuarios/{id}`, `PUT /usuarios/{id}`, `DELETE /usuarios/{id}` |
-| Programas | `GET/POST /programas`, `GET/PUT/DELETE /programas/{id}` |
-| Módulos | `GET/POST /modulos`, `GET/PUT/DELETE /modulos/{id}` |
-| Sedes | `GET/POST /sedes`, `GET/PUT/DELETE /sedes/{id}` |
-| Bloques | `GET/POST /bloques`, `GET/PUT/DELETE /bloques/{id}` |
-| Recursos físicos | `GET/POST /recursos-fisicos`, `GET/PUT/DELETE /recursos-fisicos/{id}` |
-| Solicitudes | `GET/POST /solicitudes-consultas`, `GET/PUT /solicitudes-consultas/{id}`, `PATCH /solicitudes-consultas/{id}/estado`, `PATCH /solicitudes-consultas/{id}/recurso-fisico`, `PATCH /solicitudes-consultas/{id}/docente` |
-| Comentarios | `POST /comentarios`, `GET /comentarios/{id}`, `GET /comentarios/solicitud/{solicitudId}`, `PUT /comentarios/{id}` |
-| Notificaciones | `GET /notificaciones`, `GET /notificaciones/no-leidas/count`, `PATCH /notificaciones/{id}/leer` |
+| Recurso          | Rutas principales                                                                                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autenticación    | `POST /auth/register`, `POST /auth/login`, `POST /auth/forgot-password`, `POST /auth/reset-password`                                                                                                                  |
+| Usuarios         | `GET /usuarios`, `GET /usuarios/{id}`, `POST /usuarios`, `PUT /usuarios/{id}`, `DELETE /usuarios/{id}`                                                                                                                |
+| Programas        | `GET/POST /programas`, `GET/PUT/DELETE /programas/{id}`                                                                                                                                                               |
+| Módulos          | `GET/POST /modulos`, `GET/PUT/DELETE /modulos/{id}`                                                                                                                                                                   |
+| Sedes            | `GET/POST /sedes`, `GET/PUT/DELETE /sedes/{id}`                                                                                                                                                                       |
+| Bloques          | `GET/POST /bloques`, `GET/PUT/DELETE /bloques/{id}`                                                                                                                                                                   |
+| Recursos físicos | `GET/POST /recursos-fisicos`, `GET/PUT/DELETE /recursos-fisicos/{id}`                                                                                                                                                 |
+| Solicitudes      | `GET/POST /solicitudes-consultas`, `GET/PUT /solicitudes-consultas/{id}`, `PATCH /solicitudes-consultas/{id}/estado`, `PATCH /solicitudes-consultas/{id}/recurso-fisico`, `PATCH /solicitudes-consultas/{id}/docente` |
+| Comentarios      | `POST /comentarios`, `GET /comentarios/{id}`, `GET /comentarios/solicitud/{solicitudId}`, `PUT /comentarios/{id}`                                                                                                     |
+| Notificaciones   | `GET /notificaciones`, `GET /notificaciones/no-leidas/count`, `PATCH /notificaciones/{id}/leer`                                                                                                                       |
 
-La URL de desarrollo por defecto es `http://localhost:8080`; si el backend Hono se levanta en otro puerto, basta con ajustar `apiUrl` en `src/environments/environment.ts`. El CORS del backend permite el origen del servidor de desarrollo de Angular (`http://localhost:4200`).
+La URL de desarrollo por defecto es `http://localhost:8080`; si el backend Hono se levanta en otro puerto, basta con ajustar `apiUrl` en `src/environments/environment.ts`. El CORS del backend permite el origen del servidor de desarrollo de Angular (`http://localhost:4200`). En producción el backend se despliega en Vercel con el plan Hobby (gratuito) y el frontend consume su URL pública.
 
 ## Estructura
 
@@ -75,6 +75,21 @@ src/
         └── not-found/
 ```
 
+## Despliegue (Vercel, plan Hobby — gratuito)
+
+El frontend se puede desplegar en **Vercel** con el plan **Hobby** (gratuito):
+
+- Se usa el preset de framework `angular` con el output `dist/sistemaconsultas/browser`.
+- El `vercel.json` incluye un rewrite de la ruta raíz (`/(.*)`) a `index.html`, necesario para que las rutas tipo `/programas`, `/auth/login` o `/inicio` sirvan el `index.html` (SPA).
+- La URL del backend se configura en `src/environments/environment.prod.ts` (`apiUrl`) con el dominio del backend desplegado (por ejemplo `https://sistemaconsultas-backend.vercel.app`).
+
+Pasos:
+
+```bash
+npm run build
+vercel        # o: vercel deploy --prod
+```
+
 ## Estado actual
 
 Aplicación funcional:
@@ -85,7 +100,7 @@ Aplicación funcional:
 - Login, registro y recuperación de contraseña conectados al backend.
 - Cascarón autenticado con menú por rol (administrador, docente, estudiante) y guardas de ruta.
 - CRUD de programas, módulos, sedes, bloques y recursos físicos (alta, edición y desactivación).
-- Gestión de usuarios (edición, desactivación y alta mediante `POST /auth/register`).
+- Gestión de usuarios (edición, desactivación y alta mediante `POST /usuarios`).
 - Consultas: filtros por estado/prioridad, detalle, cambio de estado (docente/estudiante), asignación de recurso y reasignación de docente (administrador), y comentarios durante `EN_PROCESO`.
 - Solicitud de consulta y consulta de disponibilidad docente para estudiantes.
 - Bandeja de notificaciones con filtro de no leídas, marcado como leída y contador en el menú.

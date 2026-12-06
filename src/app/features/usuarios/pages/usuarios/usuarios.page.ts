@@ -9,7 +9,6 @@ import {
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 
-import { AuthService } from "@core/services/auth.service";
 import { etiquetaRol } from "@core/utils/etiquetas";
 import { mensajeError } from "@core/utils/http-error";
 import { ProgramasService } from "@features/programas/services/programas.service";
@@ -27,7 +26,6 @@ import { UsuariosService } from "../../services/usuarios.service";
 export class UsuariosPage implements OnInit {
 	private readonly usuariosService = inject(UsuariosService);
 	private readonly programasService = inject(ProgramasService);
-	private readonly auth = inject(AuthService);
 	private readonly fb = inject(FormBuilder);
 
 	protected readonly roles = Object.values(Rol);
@@ -158,8 +156,8 @@ export class UsuariosPage implements OnInit {
 		}
 
 		this.creando.set(true);
-		this.auth
-			.registrar({
+		this.usuariosService
+			.crear({
 				identificacion: valores.identificacion.trim(),
 				nombre: valores.nombre.trim(),
 				apellido: valores.apellido.trim(),

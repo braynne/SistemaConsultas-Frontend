@@ -77,7 +77,7 @@ export class DisponibilidadPage implements OnInit {
 			},
 		});
 
-		this.solicitudesService.listar().subscribe({
+		this.solicitudesService.listarMisSolicitudes().subscribe({
 			next: (solicitudes) => {
 				this.solicitudes.set(solicitudes);
 				this.cargando.set(false);

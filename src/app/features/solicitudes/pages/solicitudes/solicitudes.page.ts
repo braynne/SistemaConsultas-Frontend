@@ -426,7 +426,12 @@ export class SolicitudesPage implements OnInit {
 		this.cargando.set(true);
 		this.error.set(null);
 
-		this.solicitudesService.listar().subscribe({
+		const solicitudes$ =
+			this.rol() === Rol.ADMINISTRADOR
+				? this.solicitudesService.listar()
+				: this.solicitudesService.listarMisSolicitudes();
+
+		solicitudes$.subscribe({
 			next: (solicitudes) => {
 				this.solicitudes.set(solicitudes);
 				this.cargando.set(false);
