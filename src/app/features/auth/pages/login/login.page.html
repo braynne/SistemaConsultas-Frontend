@@ -6,6 +6,10 @@
 			<h1>Identifíquese usando su cuenta en:</h1>
 		</div>
 
+		@if (avisoSesion()) {
+			<p class="mensaje-error">{{ avisoSesion() }}</p>
+		}
+
 		<form [formGroup]="formulario" (ngSubmit)="ingresar()" autocomplete="off" novalidate>
 			<input
 				type="email"

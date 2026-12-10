@@ -1,0 +1,28 @@
+<main class="pagina-auth">
+	<section class="tarjeta no-autorizado">
+		<h1>Acceso no autorizado</h1>
+		<p>Su sesión no tiene el rol necesario para abrir esta ruta.</p>
+
+		@if (rolesRequeridos()) {
+			<p><strong>Rol requerido:</strong> {{ rolesRequeridos() }}</p>
+		}
+
+		@if (ruta()) {
+			<p>
+				<strong>Ruta solicitada:</strong> <code>{{ ruta() }}</code>
+			</p>
+		}
+
+		@if (motivo()) {
+			<p class="mensaje-error">{{ motivo() }}</p>
+		}
+
+		<div class="acciones">
+			@if (autenticado()) {
+				<a class="btn btn-primario" routerLink="/inicio">Volver al inicio</a>
+			} @else {
+				<a class="btn btn-primario" routerLink="/auth/login">Ingresar</a>
+			}
+		</div>
+	</section>
+</main>

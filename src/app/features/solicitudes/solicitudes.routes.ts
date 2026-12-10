@@ -20,4 +20,12 @@ export const SOLICITUDES_ROUTES: Routes = [
 				(m) => m.NuevaSolicitudPage,
 			),
 	},
+	{
+		path: ":id",
+		title: "Detalle de consulta · SistemaConsultas",
+		loadComponent: () =>
+			import("./pages/solicitud-detalle/solicitud-detalle.page").then(
+				(m) => m.SolicitudDetallePage,
+			),
+	},
 ];

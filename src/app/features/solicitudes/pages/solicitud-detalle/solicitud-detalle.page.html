@@ -1,0 +1,115 @@
+<section class="tabcontent">
+	<div class="contenedor">
+		<div class="cabecera-pagina">
+			<h1>Detalle de la consulta</h1>
+			<a class="btn btn-cancelar" routerLink="/solicitudes">Volver a consultas</a>
+		</div>
+
+		@if (cargando()) {
+			<p class="aviso">Cargando consulta...</p>
+		} @else if (error()) {
+			<div class="tarjeta detalle-vacio">
+				<h2>Consulta no disponible</h2>
+				<p class="mensaje-error">{{ error() }}</p>
+				<a class="btn btn-primario" routerLink="/solicitudes">Volver a consultas</a>
+			</div>
+		} @else if (solicitud(); as consulta) {
+			<div class="tarjeta detalle-cabecera">
+				<div>
+					<span class="aviso">N° de consulta</span>
+					<h2>{{ consulta.numeroConsulta }}</h2>
+				</div>
+				<div class="detalle-badges">
+					<span [class]="claseEstado(consulta.estado)">
+						{{ etiquetaEstado(consulta.estado) }}
+					</span>
+					<span [class]="clasePrioridad(consulta.prioridad)">
+						{{ etiquetaPrioridad(consulta.prioridad) }}
+					</span>
+				</div>
+			</div>
+
+			<div class="tarjeta">
+				<dl class="detalle-grid">
+					<div>
+						<dt>Asunto</dt>
+						<dd>{{ consulta.asunto }}</dd>
+					</div>
+					<div>
+						<dt>Fecha y hora de la consulta</dt>
+						<dd>
+							{{ consulta.fechaConsulta }} · {{ consulta.horaConsulta.slice(0, 5) }}
+						</dd>
+					</div>
+					<div>
+						<dt>Fecha de creación</dt>
+						<dd>{{ consulta.fechaCreacion | date: "dd/MM/yyyy HH:mm" }}</dd>
+					</div>
+					<div>
+						<dt>Estudiante</dt>
+						<dd>
+							{{ consulta.nombreCompletoEstudiante }} ({{
+								consulta.identificacionEstudiante
+							}})
+						</dd>
+					</div>
+					<div>
+						<dt>Docente</dt>
+						<dd>
+							{{ consulta.nombreCompletoDocente }} ({{
+								consulta.identificacionDocente
+							}})
+						</dd>
+					</div>
+					<div>
+						<dt>Módulo</dt>
+						<dd>{{ consulta.nombreModulo }}</dd>
+					</div>
+					<div>
+						<dt>Programa</dt>
+						<dd>{{ consulta.nombrePrograma ?? "—" }}</dd>
+					</div>
+					<div>
+						<dt>Recurso físico</dt>
+						<dd>{{ consulta.nombreRecursoFisico ?? "Sin asignar" }}</dd>
+					</div>
+					<div class="detalle-descripcion">
+						<dt>Descripción</dt>
+						<dd>{{ consulta.descripcion }}</dd>
+					</div>
+				</dl>
+			</div>
+
+			@if (sesionRol() !== Rol.ADMINISTRADOR) {
+				<div class="tarjeta">
+					<h3>Comentarios</h3>
+
+					@if (cargandoComentarios()) {
+						<p class="aviso">Cargando comentarios...</p>
+					} @else if (comentarios().length === 0) {
+						<p class="aviso">Aún no hay comentarios en esta consulta.</p>
+					} @else {
+						<ul class="lista-comentarios">
+							@for (comentario of comentarios(); track comentario.id) {
+								<li>
+									<div class="comentario-cabecera">
+										<strong>{{ comentario.nombreAutor }}</strong>
+										<span class="aviso">
+											{{
+												comentario.fechaCreacion | date: "dd/MM/yyyy HH:mm"
+											}}
+										</span>
+									</div>
+									<p>{{ comentario.contenido }}</p>
+									@if (comentario.editado) {
+										<span class="aviso">(editado)</span>
+									}
+								</li>
+							}
+						</ul>
+					}
+				</div>
+			}
+		}
+	</div>
+</section>

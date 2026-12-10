@@ -81,8 +81,14 @@
 										type="button"
 										(click)="verDetalle(solicitud)"
 									>
-										Ver detalle
+										Gestionar
 									</button>
+									<a
+										class="btn btn-editar"
+										[routerLink]="['/solicitudes', solicitud.id]"
+									>
+										Ver ficha
+									</a>
 								</div>
 							</td>
 						</tr>

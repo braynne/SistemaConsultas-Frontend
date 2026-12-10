@@ -7,6 +7,7 @@ import {
 	inject,
 	signal,
 } from "@angular/core";
+import { RouterLink } from "@angular/router";
 import { Observable } from "rxjs";
 
 import { SessionService } from "@core/services/session.service";
@@ -36,7 +37,7 @@ interface OpcionEstado {
 
 @Component({
 	selector: "app-solicitudes-page",
-	imports: [DatePipe],
+	imports: [DatePipe, RouterLink],
 	templateUrl: "./solicitudes.page.html",
 	styleUrl: "./solicitudes.page.css",
 	changeDetection: ChangeDetectionStrategy.OnPush,

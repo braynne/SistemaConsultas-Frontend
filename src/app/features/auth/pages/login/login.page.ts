@@ -24,9 +24,15 @@ export class LoginPage {
 
 	protected readonly cargando = signal(false);
 	protected readonly error = signal<string | null>(null);
+	protected readonly avisoSesion = signal<string | null>(
+		this.route.snapshot.queryParamMap.get("motivo") === "sesion-cerrada"
+			? "La sesión se cerró. Ingrese de nuevo para continuar."
+			: null,
+	);
 
 	protected ingresar(): void {
 		this.error.set(null);
+		this.avisoSesion.set(null);
 
 		if (this.formulario.invalid) {
 			this.formulario.markAllAsTouched();

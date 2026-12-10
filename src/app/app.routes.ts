@@ -101,6 +101,14 @@ export const routes: Routes = [
 		],
 	},
 	{
+		path: "no-autorizado",
+		title: "Acceso no autorizado · SistemaConsultas",
+		loadComponent: () =>
+			import("@features/no-autorizado/pages/no-autorizado/no-autorizado.page").then(
+				(m) => m.NoAutorizadoPage,
+			),
+	},
+	{
 		path: "**",
 		title: "Página no encontrada · SistemaConsultas",
 		loadComponent: () =>
